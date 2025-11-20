@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalStorage CRUD</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    input, textarea {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #007bff;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .post {
+      background: #fafafa;
+      padding: 15px;
+      border-left: 4px solid #007bff;
+      margin-top: 15px;
+      border-radius: 5px;
+    }
+    .actions button {
+      margin-right: 10px;
+      background: #28a745;
+    }
+    .actions .delete {
+      background: #dc3545;
+    }
+  </style>
+</head>
+<body>
+  <h1>Personal Blog App (Local Storage CRUD)</h1>
+
+  <div class="container">
+    <h3>Create New Post</h3>
+    <input type="text" id="title" placeholder="Post Title" />
+    <textarea id="content" rows="4" placeholder="Write something..."></textarea>
+    <button onclick="createPost()">Add Post</button>
+
+    <h2>All Posts</h2>
+    <div id="posts"></div>
+  </div>
+
+  <script>
+    function getPosts() {
+      return JSON.parse(localStorage.getItem('blogPosts')) || [];
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem('blogPosts', JSON.stringify(posts));
+    }
+
+    function createPost() {
+      const title = document.getElementById('title').value;
+      const content = document.getElementById('content').value;
+
+      if (!title || !content) {
+        alert('Please fill all fields');
+        return;
+      }
+
+      const posts = getPosts();
+      posts.push({ id: Date.now(), title, content });
+      savePosts(posts);
+      renderPosts();
+
+      document.getElementById('title').value = '';
+      document.getElementById('content').value = '';
+    }
+
+    function deletePost(id) {
+      const posts = getPosts().filter(post => post.id !== id);
+      savePosts(posts);
+      renderPosts();
+    }
+
+    function editPost(id) {
+      const posts = getPosts();
+      const post = posts.find(p => p.id === id);
+
+      const newTitle = prompt('Edit Title', post.title);
+      const newContent = prompt('Edit Content', post.content);
+
+      if (newTitle && newContent) {
+        post.title = newTitle;
+        post.content = newContent;
+        savePosts(posts);
+        renderPosts();
+      }
+    }
+
+    function renderPosts() {
+      const posts = getPosts();
+      const postsDiv = document.getElementById('posts');
+
+      postsDiv.innerHTML = '';
+      posts.forEach(post => {
+        postsDiv.innerHTML += `
+          <div class="post">
+            <h3>${post.title}</h3>
+            <p>${post.content}</p>
+            <div class="actions">
+              <button onclick="editPost(${post.id})">Edit</button>
+              <button class="delete" onclick="deletePost(${post.id})">Delete</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    renderPosts();
+  </script>
+</body>
+</html>
